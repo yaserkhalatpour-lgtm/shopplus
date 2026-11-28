@@ -79,3 +79,39 @@ function updateTelegramLink(){
 
 updateTelegramLink();
 renderBooklets();
+
+
+async function loadPdfCatalog(){
+ const host=document.getElementById('pdf-catalog');
+ if(!host)return;
+ try{
+  const response=await fetch('assets/pdfs/catalog.json');
+  if(!response.ok)throw new Error('catalog unavailable');
+  const data=await response.json();
+  const gradeOrder=['grade10','grade11','grade12'];
+  const escHtml=value=>esc(value);
+  let html='';
+  if(data.textbooks&&data.textbooks.length){
+   html+='<div class="pdf-grade"><div class="pdf-grade-head"><h3>کتاب‌های درسی</h3><span class="chapter-count">'+data.textbooks.length+' فایل PDF</span></div><div class="resource-grid chapter-pdfs">';
+   html+=data.textbooks.map(item=>'<article class="resource-card"><b>'+escHtml(item.title)+'</b><p>'+escHtml(item.file)+'</p><a href="'+escHtml(item.url)+'" target="_blank" rel="noopener">مشاهده کتاب در مرورگر ←</a></article>').join('');
+   html+='</div></div>';
+  }
+  for(const grade of gradeOrder){
+   const files=data.items.filter(item=>item.grade===grade);
+   if(!files.length)continue;
+   const groups=new Map();
+   for(const item of files){if(!groups.has(item.chapter))groups.set(item.chapter,[]);groups.get(item.chapter).push(item);}
+   html+='<div class="pdf-grade"><div class="pdf-grade-head"><h3>'+escHtml(data.grades[grade])+'</h3><span class="chapter-count">'+files.length+' فایل PDF</span></div>';
+   for(const [chapter,entries] of groups){
+    html+='<div class="pdf-chapter"><h4>'+escHtml(chapter)+' <span>('+entries.length+' فایل)</span></h4><div class="resource-grid chapter-pdfs">';
+    html+=entries.map(item=>'<article class="resource-card"><b>'+escHtml(item.title)+'</b><p>'+escHtml(item.file)+'</p><a href="'+escHtml(item.url)+'" target="_blank" rel="noopener">مشاهده PDF در مرورگر ←</a></article>').join('');
+    html+='</div></div>';
+   }
+   html+='</div>';
+  }
+  host.innerHTML=html||'<p class="catalog-note">هنوز فایلی ثبت نشده است.</p>';
+ }catch(error){
+  host.innerHTML='<p class="catalog-note">بارگذاری فهرست فایل‌ها با مشکل روبه‌رو شد. لطفاً صفحه را تازه‌سازی کنید.</p>';
+ }
+}
+loadPdfCatalog();
