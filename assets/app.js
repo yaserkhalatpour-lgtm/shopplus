@@ -17,13 +17,13 @@ document.querySelectorAll('.cat[data-filter]').forEach(el=>el.addEventListener('
 $('#search').addEventListener('input',e=>{query=e.target.value.trim();renderBooklets()});
 document.addEventListener('click',e=>{
  const link=e.target.closest('[data-request]');
- if(link){const value=link.dataset.request;if(value){$('#request-type').value=value;}}
+ if(link){const value=link.dataset.request;if(value){const select=$('#request-type');let option=[...select.options].find(o=>o.value===value||o.textContent===value);if(!option){option=new Option(value,value);select.add(option);}select.value=value;}}
 });
 $('#copy-request').addEventListener('click',async()=>{
  const topic=$('#request-type').value;
  const message='سلام، برای «'+topic+'» از وب‌سایت دکتر یاسر خلعت‌پور پیام می‌دهم. لطفاً اطلاعات بیشتر، هزینه و شرایط را اعلام بفرمایید.';
  const status=$('#copy-status');
  try{await navigator.clipboard.writeText(message);status.textContent='متن درخواست کپی شد؛ آن را در پیام‌رسان یا راه ارتباطی دلخواه ارسال کنید.';}
- catch{status.textContent='متن درخواست: '+message;}
+ catch{status.textContent='متن درخواست آماده است: '+message;}
 });
 renderBooklets();
