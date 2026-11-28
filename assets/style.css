@@ -255,3 +255,22 @@ footer{margin-top:48px;padding:34px 0 18px;background:#10243d;color:#dce5f2}
 .pdf-grade .resource-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pdf-grade .resource-card{background:#fff}
 @media(max-width:700px){.pdf-grade{padding:12px}.pdf-grade-head h3{font-size:15px}.pdf-grade .resource-grid{grid-template-columns:1fr}}
+
+
+/* مرحله‌ای و تاشو کردن کتابخانه PDF */
+.pdf-grade-accordion{padding:0;overflow:hidden}
+.pdf-grade-accordion>.pdf-grade-head{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:17px 20px;cursor:pointer;background:#f8fafd;transition:background .2s}
+.pdf-grade-accordion>.pdf-grade-head::-webkit-details-marker,.pdf-chapter-head::-webkit-details-marker{display:none}
+.pdf-grade-accordion>.pdf-grade-head::after{content:'＋';font-size:20px;font-weight:800;color:var(--ink);margin-right:4px}
+.pdf-grade-accordion[open]>.pdf-grade-head::after{content:'−'}
+.pdf-grade-accordion>.pdf-grade-head:hover,.pdf-chapter-head:hover{background:#eef3fb}
+.pdf-grade-title{font-size:18px;font-weight:900;color:var(--ink)}
+.pdf-grade-content{padding:4px 18px 14px}
+.pdf-chapter-accordion{margin:12px 0;border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden}
+.pdf-chapter-head{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;font-size:14px;font-weight:850;color:var(--ink);background:#fff}
+.pdf-chapter-head::before{content:'▸';font-size:16px;color:#526b9a;transition:transform .2s}
+.pdf-chapter-accordion[open]>.pdf-chapter-head::before{transform:rotate(90deg)}
+.pdf-chapter-head>span:first-of-type{margin-left:auto}
+.pdf-chapter-accordion>.chapter-pdfs{padding:0 14px 14px;margin-top:0}
+.pdf-textbooks>.chapter-pdfs{padding:16px}
+@media(max-width:700px){.pdf-grade-accordion>.pdf-grade-head{padding:14px 12px}.pdf-grade-title{font-size:15px}.pdf-grade-content{padding:2px 9px 10px}.pdf-chapter-head{padding:12px;font-size:13px}}

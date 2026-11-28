@@ -90,24 +90,33 @@ async function loadPdfCatalog(){
   const data=await response.json();
   const gradeOrder=['grade10','grade11','grade12'];
   const escHtml=value=>esc(value);
+  const chapterSort=(a,b)=>{
+   const na=Number((a.match(/\d+/)||[])[0]);
+   const nb=Number((b.match(/\d+/)||[])[0]);
+   if(Number.isFinite(na)&&Number.isFinite(nb)&&na!==nb)return na-nb;
+   if(Number.isFinite(na)&&!Number.isFinite(nb))return -1;
+   if(!Number.isFinite(na)&&Number.isFinite(nb))return 1;
+   return a.localeCompare(b,'fa');
+  };
   let html='';
-  if(data.textbooks&&data.textbooks.length){
-   html+='<div class="pdf-grade"><div class="pdf-grade-head"><h3>کتاب‌های درسی</h3><span class="chapter-count">'+data.textbooks.length+' فایل PDF</span></div><div class="resource-grid chapter-pdfs">';
-   html+=data.textbooks.map(item=>'<article class="resource-card"><b>'+escHtml(item.title)+'</b><p>'+escHtml(item.file)+'</p><a href="'+escHtml(item.url)+'" target="_blank" rel="noopener">مشاهده کتاب در مرورگر ←</a></article>').join('');
-   html+='</div></div>';
-  }
   for(const grade of gradeOrder){
    const files=data.items.filter(item=>item.grade===grade);
    if(!files.length)continue;
    const groups=new Map();
    for(const item of files){if(!groups.has(item.chapter))groups.set(item.chapter,[]);groups.get(item.chapter).push(item);}
-   html+='<div class="pdf-grade"><div class="pdf-grade-head"><h3>'+escHtml(data.grades[grade])+'</h3><span class="chapter-count">'+files.length+' فایل PDF</span></div>';
-   for(const [chapter,entries] of groups){
-    html+='<div class="pdf-chapter"><h4>'+escHtml(chapter)+' <span>('+entries.length+' فایل)</span></h4><div class="resource-grid chapter-pdfs">';
+   const chapters=[...groups.entries()].sort((a,b)=>chapterSort(a[0],b[0]));
+   html+='<details class="pdf-grade pdf-grade-accordion"><summary class="pdf-grade-head"><span class="pdf-grade-title">'+escHtml(data.grades[grade])+'</span><span class="chapter-count">'+chapters.length+' بخش · '+files.length+' فایل PDF</span></summary><div class="pdf-grade-content">';
+   for(const [chapter,entries] of chapters){
+    html+='<details class="pdf-chapter pdf-chapter-accordion"><summary class="pdf-chapter-head"><span>'+escHtml(chapter)+'</span><span class="chapter-count">'+entries.length+' فایل</span></summary><div class="resource-grid chapter-pdfs">';
     html+=entries.map(item=>'<article class="resource-card"><b>'+escHtml(item.title)+'</b><p>'+escHtml(item.file)+'</p><a href="'+escHtml(item.url)+'" target="_blank" rel="noopener">مشاهده PDF در مرورگر ←</a></article>').join('');
-    html+='</div></div>';
+    html+='</div></details>';
    }
-   html+='</div>';
+   html+='</div></details>';
+  }
+  if(data.textbooks&&data.textbooks.length){
+   html+='<details class="pdf-grade pdf-grade-accordion pdf-textbooks"><summary class="pdf-grade-head"><span class="pdf-grade-title">کتاب‌های درسی</span><span class="chapter-count">'+data.textbooks.length+' فایل PDF</span></summary><div class="resource-grid chapter-pdfs">';
+   html+=data.textbooks.map(item=>'<article class="resource-card"><b>'+escHtml(item.title)+'</b><p>'+escHtml(item.file)+'</p><a href="'+escHtml(item.url)+'" target="_blank" rel="noopener">مشاهده کتاب در مرورگر ←</a></article>').join('');
+   html+='</div></details>';
   }
   host.innerHTML=html||'<p class="catalog-note">هنوز فایلی ثبت نشده است.</p>';
  }catch(error){
