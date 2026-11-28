@@ -19,11 +19,22 @@ document.addEventListener('click',e=>{
  const link=e.target.closest('[data-request]');
  if(link){const value=link.dataset.request;if(value){const select=$('#request-type');let option=[...select.options].find(o=>o.value===value||o.textContent===value);if(!option){option=new Option(value,value);select.add(option);}select.value=value;}}
 });
-$('#copy-request').addEventListener('click',async()=>{
+function updateTelegramLink(){
  const topic=$('#request-type').value;
- const message='سلام، برای «'+topic+'» از وب‌سایت دکتر یاسر خلعت‌پور پیام می‌دهم. لطفاً اطلاعات بیشتر، هزینه و شرایط را اعلام بفرمایید.';
- const status=$('#copy-status');
- try{await navigator.clipboard.writeText(message);status.textContent='متن درخواست کپی شد؛ آن را در پیام‌رسان یا راه ارتباطی دلخواه ارسال کنید.';}
- catch{status.textContent='متن درخواست آماده است: '+message;}
+ const fields=[
+  ['نام', $('#student-name').value.trim()],
+  ['پایه/مقطع', $('#student-grade').value.trim()],
+  ['شماره تماس', $('#student-phone').value.trim()],
+  ['توضیحات', $('#request-details').value.trim()]
+ ];
+ const lines=['سلام، یک درخواست از وب‌سایت دکتر یاسر خلعت‌پور دارم.','موضوع: '+topic,...fields.filter(([,v])=>v).map(([k,v])=>k+': '+v)];
+ const message=lines.join('\\n');
+ $('#telegram-contact').href='https://t.me/Arsammelmas?text='+encodeURIComponent(message);
+}
+['request-type','student-name','student-grade','student-phone','request-details'].forEach(id=>{
+ const el=document.getElementById(id);
+ el.addEventListener('input',updateTelegramLink);
+ el.addEventListener('change',updateTelegramLink);
 });
+updateTelegramLink();
 renderBooklets();
